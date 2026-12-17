@@ -1,4 +1,4 @@
-*! version 1.5.5 Jens Hainmueller, Yiqing Xu 04/29/2026
+*! version 1.5.6 Jens Hainmueller, Yiqing Xu 12/17/2026
 program ebalance , eclass
         version 13.0
 
@@ -190,7 +190,8 @@ if ("`manualtargets'"!="") { // single group mode
   mata st_addobs(1)
   qui: replace `D'    =1 in -1
   qui: replace `touse'=1 in -1
-  qui: replace `baseweight' = 1 if `touse' == 1
+  /* base weight for the artificial unit only; the sample keeps basewt() */
+  qui: replace `baseweight' = 1 in -1
   
  /* fill in target moments */
   tokenize "`manualtargets'"
@@ -256,13 +257,17 @@ else {  //two-group mode
 	 if (``i''>= 2) {
 	 /* populate matrix for 2nd order moments */
 	    /* exclude high orders for bivariate covars */
-    	 qui: tab(`xx') if `D'==1 & `touse' == 1    // less than 2 values among the treated
-    	 if (r(r)<=2) {
+	    /* a covariate has at most two values if no value lies strictly between
+	       its minimum and maximum (-tabulate- fails with many distinct values) */
+    	 qui: sum `xx' if `D'==1 & `touse' == 1, meanonly    // at most 2 values among the treated
+    	 qui: count if `xx' > r(min) & `xx' < r(max) & `D'==1 & `touse' == 1
+    	 if (r(N)==0) {
 		    dis as txt "note: higher order constraint omitted due to too few values of `xx'"
             continue
       	 }
-	    qui: tab(`xx') if `D'==0 & `touse' == 1    // less than 2 values among controls
-        if (r(r)<=2) {
+	    qui: sum `xx' if `D'==0 & `touse' == 1, meanonly    // at most 2 values among controls
+	    qui: count if `xx' > r(min) & `xx' < r(max) & `D'==0 & `touse' == 1
+        if (r(N)==0) {
 		    dis as txt "note: higher order constraint omitted due to too few values of `xx'"
             continue
 	    }
@@ -742,7 +747,9 @@ moment = moment :* moment_mag //adjust back order of magnitude
 st_numscalar("res_converge", converge)
 st_numscalar("res_maxdiff", maxdiff)
 st_numscalar("res_maxdist", maxdist[1]-1)  //Most demanding constrait; note: the first one is about the the sum of weights
-st_matrix("res_lambdas", coefs')
+/* Coefs are the coefficients behind weightsebal (coefs is one Newton step
+   ahead); divide by moment_mag to return them in units of the covariates */
+st_matrix("res_lambdas", Coefs' :/ moment_mag)
 st_matrix("res_moments", moment)
 /* save eweights in a new variable */
 (void) st_addvar("double", Newvar)

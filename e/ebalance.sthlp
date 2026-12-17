@@ -100,7 +100,7 @@ to any standard model to subsequently analyze the reweighted data. {p_end}
 specified, the default is to set all base weights to 1. If specified, the base weights for 
 the control units are taken from {cmd:basewt(varname)}, but the base weights for the treated units
 are still set to 1 unless {cmd:wttreat} is also specified. In the latter case, the base weights for all
-units are taken from {cmd:basewt(varname)}.
+units are taken from {cmd:basewt(varname)}. With {cmd:manualtargets()}, {cmd:basewt(varname)} supplies the base weights for the sample.
 
 {phang}
 {opt normconst(real)} a real number that specifies the normalizing constant (the default is 1). The resulting {cmd:ebalance} weights
@@ -226,7 +226,7 @@ to adjust 1st and 2nd moments of the covariates for the control group. The follo
  
 {p 6 6 2}If the user only has a single data group, for example a survey sample that should be reweighted to match some known target moments, then 
 the {cmd: manualtargets()} option should be used to specify the moment constraints. Here we use this option such that the 
- control units are reweighted such that the means of {it:age}, {it:educ}, {it:black} and {it:hisp} are equal to 25, 10, 0.1 and 0.1, respectively. Note that 
+ control units are reweighted such that the means of {it:age}, {it:educ}, {it:black} and {it:hisp} are equal to 28, 10, 0.1 and 0.1, respectively. Note that 
  no treatment variable is specified in this case since there is only one group.
  {p_end}
  
@@ -271,7 +271,7 @@ can be displayed by typing {cmd: ereturn list} after
 
 {synoptset 15 tabbed}{...}
 {p2col 5 15 19 2: Matrices}{p_end}
-{synopt:{cmd:e(lambdas)}}coefficient vector{p_end}
+{synopt:{cmd:e(lambdas)}}coefficient vector, in units of the covariates{p_end}
 {synopt:{cmd:e(moments)}}sample moments of the treated{p_end}
 {synopt:{cmd:e(preBal)}}balance table before reweighting{p_end}
 {synopt:{cmd:e(postBal)}}balance table after reweighting{p_end}

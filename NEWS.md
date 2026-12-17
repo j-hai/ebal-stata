@@ -1,3 +1,34 @@
+# ebal Stata 1.5.6
+
+## Bug fixes
+
+* **`basewt()` now works with `manualtargets()`.** The base weights were
+  reset to 1 before the optimization, so the command returned the same
+  weights with and without `basewt()`, although the output named the
+  variable as the weighting variable. **Survey weights calibrated with
+  `manualtargets()` and `basewt()` together should be re-run.** The
+  targets were met, but starting from equal weights instead of the survey
+  weights. Two-group balancing with `basewt()` was correct.
+
+* **`e(lambdas)` is now in units of the covariates.** Coefficients of
+  covariates whose target was 10 or larger (or 0.1 or smaller) in absolute
+  value were off by a power of ten, because an internal rescaling was not
+  undone. The coefficients are now also the ones that generate the
+  returned weights; they used to be one iteration ahead. The weights
+  themselves were correct.
+
+* **`targets(2)` and `targets(3)` no longer fail for covariates with many
+  distinct values.** The check for binary covariates used `tabulate`,
+  which stops with r(134) above its limit on the number of rows (12,000
+  in Stata/SE and MP).
+
+* Help file: the survey example now describes the target of 28 that the
+  command uses.
+
+## Tests
+
+* Added `dev/06_fixes_1_5_6_tests.do`.
+
 # ebal Stata 1.5.5
 
 ## New options
